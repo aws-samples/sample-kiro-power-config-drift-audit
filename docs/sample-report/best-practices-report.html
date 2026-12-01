@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Best Practices Report — orders-platform</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #1a1a2e; color: #e0e0e0; padding: 2rem; }
+        h1 { text-align: center; margin-bottom: 0.5rem; color: #fff; font-size: 1.8rem; }
+        .subtitle { text-align: center; color: #888; margin-bottom: 2rem; font-size: 0.9rem; }
+        .summary { display: flex; gap: 1rem; justify-content: center; margin-bottom: 2rem; flex-wrap: wrap; }
+        .summary-card { background: #16213e; border-radius: 8px; padding: 1rem 1.5rem; text-align: center; min-width: 120px; }
+        .summary-card .count { font-size: 2rem; font-weight: bold; }
+        .summary-card .label { font-size: 0.8rem; color: #888; margin-top: 0.25rem; }
+        .p0 .count { color: #ff4757; }
+        .p1 .count { color: #ffa502; }
+        .p2 .count { color: #70a1ff; }
+        .p3 .count { color: #7bed9f; }
+        .search-box { display: flex; justify-content: center; margin-bottom: 1rem; }
+        .search-box input { padding: 0.5rem 1rem; border: 1px solid #333; border-radius: 4px; background: #16213e; color: #e0e0e0; font-size: 0.9rem; width: 350px; }
+        .search-box input:focus { outline: none; border-color: #70a1ff; }
+        .filters { display: flex; gap: 0.5rem; justify-content: center; margin-bottom: 1rem; flex-wrap: wrap; }
+        .filter-btn { padding: 0.4rem 1rem; border: 1px solid #333; border-radius: 4px; background: #16213e; color: #e0e0e0; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; }
+        .filter-btn:hover { border-color: #70a1ff; }
+        .filter-btn.active { background: #0f3460; border-color: #70a1ff; color: #fff; }
+        .total-count { text-align: center; color: #888; margin-bottom: 1rem; font-size: 0.85rem; }
+        table { width: 100%; border-collapse: collapse; background: #16213e; border-radius: 8px; overflow: hidden; }
+        th { background: #0f3460; padding: 0.75rem 1rem; text-align: left; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; color: #aaa; cursor: pointer; }
+        th:hover { color: #fff; }
+        td { padding: 0.75rem 1rem; border-top: 1px solid #1a1a2e; font-size: 0.85rem; vertical-align: top; }
+        tr:hover td { background: #1a2744; }
+        tr.fixed td { background: #1a2e1a; color: #7bed9f; }
+        tr.fixed:hover td { background: #1f3a1f; }
+        tr.ignored td { background: #2e2a1a; color: #ffeaa7; }
+        tr.ignored:hover td { background: #3a351f; }
+        .action-cell { text-align: center; white-space: nowrap; }
+        .action-cell button { width: 22px; height: 22px; border: none; border-radius: 3px; cursor: pointer; font-size: 0.7rem; margin: 0 2px; }
+        .btn-fix { background: #7bed9f; color: #000; }
+        .btn-fix.active { outline: 2px solid #fff; }
+        .btn-ignore { background: #ffeaa7; color: #000; }
+        .btn-ignore.active { outline: 2px solid #fff; }
+        .btn-copy { background: #70a1ff; color: #000; }
+        .btn-copy.copied { background: #7bed9f; }
+        .copy-cell { text-align: center; }
+        .progress-bar { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-bottom: 1.5rem; }
+        .progress-bar .bar { width: 300px; height: 8px; background: #16213e; border-radius: 4px; overflow: hidden; }
+        .progress-bar .bar-fill { height: 100%; background: #7bed9f; border-radius: 4px; transition: width 0.3s; }
+        .progress-bar .progress-text { color: #7bed9f; font-size: 0.85rem; font-weight: bold; }
+        .priority-badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 3px; font-size: 0.75rem; font-weight: bold; white-space: nowrap; }
+        .priority-P0 { background: #ff4757; color: #fff; }
+        .priority-P1 { background: #ffa502; color: #000; }
+        .priority-P2 { background: #70a1ff; color: #000; }
+        .priority-P3 { background: #7bed9f; color: #000; }
+        .pillar-badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 3px; font-size: 0.75rem; margin-right: 0.25rem; }
+        .pillar-Security { background: #2d3436; color: #ff7675; }
+        .pillar-Cost { background: #2d3436; color: #ffeaa7; }
+        .pillar-Reliability { background: #2d3436; color: #74b9ff; }
+        .pillar-Performance { background: #2d3436; color: #a29bfe; }
+        .file-path { color: #70a1ff; font-family: monospace; font-size: 0.8rem; word-break: break-all; }
+    </style>
+</head>
+<body>
+    <h1>🛡️ AWS Best Practices Report</h1>
+    <p class="subtitle">Generated: 2026-12-02 | Repo: orders-platform | Checks: 20 | Failed: 8</p>
+    <div class="summary">
+        <div class="summary-card p0"><div class="count">4</div><div class="label">Critical (P0)</div></div>
+        <div class="summary-card p1"><div class="count">1</div><div class="label">High (P1)</div></div>
+        <div class="summary-card p2"><div class="count">3</div><div class="label">Medium (P2)</div></div>
+        <div class="summary-card p3"><div class="count">0</div><div class="label">Low (P3)</div></div>
+    </div>
+    <div class="search-box"><input type="text" id="searchInput" placeholder="Search issues, files, check IDs..." oninput="searchRows()"></div>
+    <div class="filters">
+        <button class="filter-btn active" onclick="filterRows('all')">All (8)</button>
+        <button class="filter-btn" onclick="filterRows('P0')">P0 Critical</button>
+        <button class="filter-btn" onclick="filterRows('P1')">P1 High</button>
+        <button class="filter-btn" onclick="filterRows('P2')">P2 Medium</button>
+        <button class="filter-btn" onclick="filterRows('P3')">P3 Low</button>
+        <button class="filter-btn" onclick="filterRows('Security')">Security</button>
+        <button class="filter-btn" onclick="filterRows('Cost')">Cost</button>
+        <button class="filter-btn" onclick="filterRows('Reliability')">Reliability</button>
+        <button class="filter-btn" onclick="filterRows('Performance')">Performance</button>
+        <button class="filter-btn" onclick="filterRows('fixed')">✓ Fixed</button>
+        <button class="filter-btn" onclick="filterRows('ignored')">— Ignored</button>
+        <button class="filter-btn" onclick="filterRows('remaining')">⬤ Remaining</button>
+    </div>
+    <div class="progress-bar">
+        <span class="progress-text"><span id="fixedCount">0</span> fixed · <span id="ignoredCount">0</span> ignored · <span id="remainingCount">8</span> remaining</span>
+        <div class="bar"><div class="bar-fill" id="progressFill" style="width: 0%"></div></div>
+    </div>
+    <p class="total-count">Showing <span id="visibleCount">8</span> of 8 issues</p>
+    <table>
+        <thead>
+            <tr>
+                <th style="width:60px">Status</th>
+                <th onclick="sortTable(1)">#</th>
+                <th onclick="sortTable(2)">Priority</th>
+                <th onclick="sortTable(3)">Pillar</th>
+                <th onclick="sortTable(4)">Check</th>
+                <th onclick="sortTable(5)">File</th>
+                <th onclick="sortTable(6)">Issue</th>
+                <th onclick="sortTable(7)">Expected</th>
+                <th onclick="sortTable(8)">Actual</th>
+                <th style="width:40px">Copy</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr data-priority="P0" data-pillar="Security">
+    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+    <td>1</td>
+    <td><span class="priority-badge priority-P0">P0</span></td>
+    <td><span class="pillar-badge pillar-Security">Security</span></td>
+    <td>SEC-001</td>
+    <td class="file-path">environments/dev/iam/lambda-policy.json</td>
+    <td>Allow statement &quot;WriteLogs&quot; uses Resource &quot;*&quot; for logs:CreateLogStream and logs:PutLogEvents. These actions support log-group ARNs, so a scoped resource is possible.</td>
+    <td>Resource scoped to the function log group ARNs (for example arn:aws:logs:us-east-1:111111111111:log-group:/aws/lambda/orders-*:*)</td>
+    <td>&quot;Resource&quot;: &quot;*&quot;</td>
+    <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+</tr>
+            <tr data-priority="P0" data-pillar="Security">
+    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+    <td>2</td>
+    <td><span class="priority-badge priority-P0">P0</span></td>
+    <td><span class="pillar-badge pillar-Security">Security</span></td>
+    <td>SEC-001</td>
+    <td class="file-path">environments/prod/iam/lambda-policy.json</td>
+    <td>Allow statement &quot;WriteLogs&quot; uses Resource &quot;*&quot; for logs:CreateLogStream and logs:PutLogEvents. These actions support log-group ARNs, so a scoped resource is possible.</td>
+    <td>Resource scoped to the function log group ARNs (for example arn:aws:logs:us-east-1:333333333333:log-group:/aws/lambda/orders-*:*)</td>
+    <td>&quot;Resource&quot;: &quot;*&quot;</td>
+    <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+</tr>
+            <tr data-priority="P0" data-pillar="Security">
+    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+    <td>3</td>
+    <td><span class="priority-badge priority-P0">P0</span></td>
+    <td><span class="pillar-badge pillar-Security">Security</span></td>
+    <td>SEC-001</td>
+    <td class="file-path">environments/uat/iam/lambda-policy.json</td>
+    <td>Allow statement &quot;WriteLogs&quot; uses Resource &quot;*&quot; for logs:CreateLogStream and logs:PutLogEvents. These actions support log-group ARNs, so a scoped resource is possible.</td>
+    <td>Resource scoped to the function log group ARNs (for example arn:aws:logs:us-east-1:222222222222:log-group:/aws/lambda/orders-*:*)</td>
+    <td>&quot;Resource&quot;: &quot;*&quot;</td>
+    <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+</tr>
+            <tr data-priority="P0" data-pillar="Security">
+    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+    <td>4</td>
+    <td><span class="priority-badge priority-P0">P0</span></td>
+    <td><span class="pillar-badge pillar-Security">Security</span></td>
+    <td>SEC-004</td>
+    <td class="file-path">environments/prod/app.env</td>
+    <td>Literal credential committed in prod: PAYMENT_API_KEY holds a live-style key (value starts sk_l…) instead of a reference.</td>
+    <td>A reference such as ssm:/orders-platform/prod/payment-api-key, as dev and uat use</td>
+    <td>PAYMENT_API_KEY=sk_l…</td>
+    <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+</tr>
+            <tr data-priority="P1" data-pillar="Cost">
+    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+    <td>5</td>
+    <td><span class="priority-badge priority-P1">P1</span></td>
+    <td><span class="pillar-badge pillar-Cost">Cost</span></td>
+    <td>COST-003</td>
+    <td class="file-path">environments/prod/app.yaml</td>
+    <td>Neither reserved nor provisioned concurrency is configured for the prod Lambda functions (orders-service, inventory-service).</td>
+    <td>reservedConcurrentExecutions or provisioned concurrency set on prod functions</td>
+    <td>No concurrency setting in packages[]</td>
+    <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+</tr>
+            <tr data-priority="P2" data-pillar="Cost">
+    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+    <td>6</td>
+    <td><span class="priority-badge priority-P2">P2</span></td>
+    <td><span class="pillar-badge pillar-Cost">Cost</span></td>
+    <td>COST-004</td>
+    <td class="file-path">environments/prod/app.yaml</td>
+    <td>Prod does not use a gradual deployment strategy (canary, linear, or blue/green). No deployment setting exists in prod config.</td>
+    <td>A canary, linear, or blue/green deployment configuration for prod</td>
+    <td>No deployment strategy configured</td>
+    <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+</tr>
+            <tr data-priority="P2" data-pillar="Reliability">
+    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+    <td>7</td>
+    <td><span class="priority-badge priority-P2">P2</span></td>
+    <td><span class="pillar-badge pillar-Reliability">Reliability</span></td>
+    <td>REL-005</td>
+    <td class="file-path">env-diff-report.html</td>
+    <td>env-diff-report.html contains 10 P0 rows. Resolve them before promotion (run env-diff.md first to refresh the report).</td>
+    <td>0 P0 rows in env-diff-report.html</td>
+    <td>10 P0 rows</td>
+    <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+</tr>
+            <tr data-priority="P2" data-pillar="Performance">
+    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+    <td>8</td>
+    <td><span class="priority-badge priority-P2">P2</span></td>
+    <td><span class="pillar-badge pillar-Performance">Performance</span></td>
+    <td>PERF-002</td>
+    <td class="file-path">environments/prod/app.yaml</td>
+    <td>Prod API throttling sets only rateLimit. burstLimit is missing.</td>
+    <td>Both rateLimit and burstLimit set (dev and uat set burstLimit: 200)</td>
+    <td>apiGateway.throttling: rateLimit: 100, no burstLimit</td>
+    <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+</tr>
+        </tbody>
+    </table>
+    <script>
+        const STORAGE_KEY = 'best-practices-fixed-items';
+        const IGNORED_KEY = 'best-practices-ignored-items';
+        (function loadState() {
+            const fixed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            const ignored = JSON.parse(localStorage.getItem(IGNORED_KEY) || '[]');
+            const rows = document.querySelectorAll('tbody tr');
+            rows.forEach((row, i) => {
+                if (fixed.includes(i)) { row.classList.add('fixed'); row.querySelector('.btn-fix').classList.add('active'); }
+                if (ignored.includes(i)) { row.classList.add('ignored'); row.querySelector('.btn-ignore').classList.add('active'); }
+            });
+            updateProgress();
+        })();
+        function copyIssue(btn) {
+            const row = btn.closest('tr');
+            const file = row.cells[5].textContent.trim();
+            const issue = row.cells[6].textContent.trim();
+            const expected = row.cells[7].textContent.trim();
+            const actual = row.cells[8].textContent.trim();
+            const text = `File: ${file}\nIssue: ${issue}\nExpected: ${expected}\nActual: ${actual}`;
+            navigator.clipboard.writeText(text).then(() => {
+                btn.classList.add('copied'); btn.textContent = '✓';
+                setTimeout(() => { btn.classList.remove('copied'); btn.textContent = '📋'; }, 1500);
+            });
+        }
+        function markFixed(btn) {
+            const row = btn.closest('tr'); const wasFixed = row.classList.contains('fixed');
+            row.classList.remove('fixed', 'ignored'); btn.closest('td').querySelector('.btn-ignore').classList.remove('active');
+            if (wasFixed) btn.classList.remove('active'); else { btn.classList.add('active'); row.classList.add('fixed'); }
+            saveState(); updateProgress();
+        }
+        function markIgnored(btn) {
+            const row = btn.closest('tr'); const wasIgnored = row.classList.contains('ignored');
+            row.classList.remove('fixed', 'ignored'); btn.closest('td').querySelector('.btn-fix').classList.remove('active');
+            if (wasIgnored) btn.classList.remove('active'); else { btn.classList.add('active'); row.classList.add('ignored'); }
+            saveState(); updateProgress();
+        }
+        function saveState() {
+            const rows = document.querySelectorAll('tbody tr');
+            const fixed = [], ignored = [];
+            rows.forEach((row, i) => { if (row.classList.contains('fixed')) fixed.push(i); if (row.classList.contains('ignored')) ignored.push(i); });
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(fixed));
+            localStorage.setItem(IGNORED_KEY, JSON.stringify(ignored));
+        }
+        function updateProgress() {
+            const total = document.querySelectorAll('tbody tr').length;
+            const fixed = document.querySelectorAll('tbody tr.fixed').length;
+            const ignored = document.querySelectorAll('tbody tr.ignored').length;
+            document.getElementById('fixedCount').textContent = fixed;
+            document.getElementById('ignoredCount').textContent = ignored;
+            document.getElementById('remainingCount').textContent = total - fixed - ignored;
+            document.getElementById('progressFill').style.width = (((fixed + ignored) / total) * 100) + '%';
+        }
+        function filterRows(filter) {
+            const rows = document.querySelectorAll('tbody tr');
+            const buttons = document.querySelectorAll('.filters .filter-btn');
+            buttons.forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            rows.forEach(row => {
+                if (filter === 'all') row.style.display = '';
+                else if (['P0','P1','P2','P3'].includes(filter)) row.style.display = row.dataset.priority === filter ? '' : 'none';
+                else if (['Security','Cost','Reliability','Performance'].includes(filter)) row.style.display = row.dataset.pillar === filter ? '' : 'none';
+                else if (filter === 'fixed') row.style.display = row.classList.contains('fixed') ? '' : 'none';
+                else if (filter === 'ignored') row.style.display = row.classList.contains('ignored') ? '' : 'none';
+                else if (filter === 'remaining') row.style.display = (!row.classList.contains('fixed') && !row.classList.contains('ignored')) ? '' : 'none';
+                else row.style.display = '';
+            });
+            updateCount();
+        }
+        function searchRows() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            document.querySelectorAll('tbody tr').forEach(row => { row.style.display = row.textContent.toLowerCase().includes(query) ? '' : 'none'; });
+            updateCount();
+        }
+        function updateCount() {
+            document.getElementById('visibleCount').textContent = document.querySelectorAll('tbody tr:not([style*="display: none"])').length;
+        }
+        function sortTable(colIndex) {
+            const table = document.querySelector('table'), tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            const isAsc = table.dataset.sortCol == colIndex && table.dataset.sortDir === 'asc';
+            rows.sort((a, b) => {
+                const aVal = a.cells[colIndex].textContent.trim(), bVal = b.cells[colIndex].textContent.trim();
+                if (!isNaN(aVal) && !isNaN(bVal)) return isAsc ? bVal - aVal : aVal - bVal;
+                return isAsc ? bVal.localeCompare(aVal) : aVal.localeCompare(bVal);
+            });
+            rows.forEach(row => tbody.appendChild(row));
+            table.dataset.sortCol = colIndex; table.dataset.sortDir = isAsc ? 'desc' : 'asc';
+        }
+    </script>
+</body>
+</html>

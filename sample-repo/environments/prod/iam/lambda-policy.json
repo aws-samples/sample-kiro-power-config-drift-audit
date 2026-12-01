@@ -21,6 +21,15 @@
       "Resource": "arn:aws:sqs:us-east-1:333333333333:orders-prod"
     },
     {
+      "Sid": "WriteLogs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "Resource": "*"
+    },
+    {
       "Sid": "ReadSecrets",
       "Effect": "Allow",
       "Action": [

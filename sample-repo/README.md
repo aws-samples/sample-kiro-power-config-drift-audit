@@ -20,13 +20,19 @@ environments/
     └── docs/*.md
 ```
 
-## Deliberate drift
+## Audits to run
 
-The environments contain 35 planted problems. Run the audit to find them:
+| Request | Expected result |
+|---------|-----------------|
+| `Run the environment diff audit.` | 35 findings: 10 P0, 10 P1, 13 P2, 2 P3 |
+| `Run the best practices audit.` | 8 failed rows from 5 failed checks. 7 checks pass and 8 do not apply. Run the environment diff audit first, so that REL-005 can use its report. |
+| `Generate the change description.` | Fix some findings first. The description lists the findings that disappeared from the audit. |
 
-> Run the environment diff audit.
+Wording and row order can vary between runs. The reports from one run are in `../docs/sample-report/`.
 
-Expected result: 9 P0, 10 P1, 14 P2, and 2 P3 (35 total). Wording and row order can vary between runs. See `../docs/sample-report/env-diff-report.html` for the report from one run.
+## Deliberate drift (environment diff)
+
+The environments contain 35 planted problems.
 
 | Area | Planted problems |
 |------|------------------|
@@ -42,10 +48,23 @@ Expected result: 9 P0, 10 P1, 14 P2, and 2 P3 (35 total). Wording and row order 
 
 The ignored folders (`common/`, `sandbox-alice/`) contain a `TODO` on purpose. It must not appear in the report.
 
-## Running the audit
+## Deliberate best-practice violations
+
+These are identical in all three environments, so they are not drift.
+
+| Check | What is planted |
+|-------|-----------------|
+| SEC-001 | `iam/lambda-policy.json` has a `WriteLogs` statement with `Resource: "*"` in every environment (3 rows) |
+| SEC-004 | The hardcoded payment key in `prod/app.env` (shared with the environment diff audit) |
+| COST-003 | No reserved or provisioned concurrency in prod |
+| COST-004 | No gradual deployment strategy in prod |
+| PERF-002 | Prod API throttling has `rateLimit` but no `burstLimit` |
+| REL-005 | The environment diff report has P0 rows |
+
+## Running an audit
 
 1. Install the power from `../env-drift-audit` (see the top-level README).
 2. Open this folder (`sample-repo`) as the workspace in Kiro.
-3. Ask: `Run the environment diff audit.`
+3. Ask for one of the audits above.
 
-The audit writes `env-diff-report.html` here and adds it to `.gitignore`.
+Each audit writes its report here and adds it to `.gitignore`.

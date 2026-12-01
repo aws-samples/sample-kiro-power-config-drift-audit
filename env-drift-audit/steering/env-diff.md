@@ -11,6 +11,10 @@ It works with any repository that keeps one set of config per environment: AWS C
 - **Never print secrets.** When a finding involves a credential, show only the first four characters followed by `…` in the report and in chat.
 - **Values differ by design.** URLs, IDs, account numbers, and sizes are expected to differ between environments. Do not report a difference in value on its own. Report differences in structure (keys, files, list lengths, permissions) and values that are wrong for the environment they sit in.
 
+## Before You Start
+
+If the workspace is a git checkout, remind the user that the audit reads the files on disk, so they should pull the latest changes first. Do not run `git pull` yourself unless the user asks. It changes the working tree and can conflict with uncommitted edits.
+
 ## Core Principle
 
 The directory tree and file set must be structurally equivalent across all audited environments. If a file, directory, or key exists in one environment, it should exist in the others unless there is an intentional reason. The report lets the user mark intentional differences as expected.
@@ -28,6 +32,10 @@ Use these defaults. Change them only if the user says otherwise or the repo clea
 | Promotion order | `dev → uat → prod` | Inferred from the folder names found. If unclear, ask. |
 
 If the user names a different folder or environments, use theirs. Do not ask about settings that have a sensible default.
+
+### Custom Rules
+
+If the file `.kiro/steering/env-diff-custom-rules.md` exists in the workspace, read it now. Treat each rule in it as an additional check or as an override of a default in this guide (for example a different priority, an extra ignored folder, or a naming convention). Where a custom rule conflicts with this guide, the custom rule wins. Report findings from custom rules in the same report, with a category from the Categories Reference, and prefix the Issue text with `[custom]`. If a finding matches both a default rule and a custom rule, report it once, at the higher of the two priorities, with the `[custom]` prefix. A custom rule that only changes a priority or adds an ignored folder does not add the prefix. If the file does not exist, skip this step without comment.
 
 ## Step 1: Discover and Map Environment Structure
 
@@ -84,7 +92,7 @@ Compare files that exist in at least two environments. Parse structured files wi
 |-----------|-----------------|----------|
 | YAML / JSON (general) | Key paths, array lengths, nested shape, value types | Missing key P1. Different array length P2. Different value type P1. |
 | Variable files: `.env`, `.properties`, `*.tfvars`, `*.auto.tfvars`, CloudFormation parameter files (`Parameters` map, or a list of `ParameterKey` / `ParameterValue`) | Set of variable names. For list or map values, the length or keys. | Missing variable P0. Different list length P2. |
-| IAM policy JSON | Per statement (match by `Sid`, otherwise by normalized resource pattern): the set of `Action` values and the `Effect`. For trust policies: `Principal` and `Condition` keys. | Action missing from one environment P1. Trust-policy condition missing P1. Different `Effect` P1. |
+| IAM policy JSON | Per statement (match by `Sid`, otherwise by normalized resource pattern): the set of `Action` values and the `Effect`. Report one finding per statement and list every missing action in it. For trust policies: `Principal` and `Condition` keys. | Action missing from one environment P1. Trust-policy condition missing P1. Different `Effect` P1. |
 | OpenAPI specs | Paths, methods per path, `x-amazon-apigateway-integration` URIs, parameters, `security` and `securitySchemes` | Missing path P0. Missing method P1. Missing security scheme or `security` entry P1. Missing parameter P2. Integration URI that targets a different environment P2. |
 | Shell and other scripts | Existence, size, hardcoded environment-specific values | See Step 2 and Step 6. |
 | Any other file | Existence and size | See Step 2 and Step 6. |
@@ -103,6 +111,7 @@ Many repos have one main config file per environment that lists the deployable u
 |------|---------|
 | A deployable unit (package, stack, service, function) listed in one environment and missing from another | P0 |
 | A secret or parameter listed in one environment and missing from another | P0 |
+| A secret that is present in one environment only under another environment's name (for example a prod secret list that holds the UAT secret path). Count it as missing and report it once. SSM parameters with another environment's name are reported by 5.2 and 5.3 as P2. | P0 |
 | Cross-account roles or similar role lists that differ | P1 |
 | Top-level fields present in one environment and missing in another | P1 |
 | API gateway or networking properties (stage, throttling, VPC) with different keys | P2 |
@@ -206,6 +215,7 @@ Check whether `env-diff-report.html` already exists at the workspace root.
     <td>{ISSUE_DESCRIPTION}</td>
     <td>{EXPECTED}</td>
     <td>{ACTUAL}</td>
+    <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
 </tr>
 ```
 
@@ -254,6 +264,9 @@ Check whether `env-diff-report.html` already exists at the workspace root.
         .btn-fix.active { outline: 2px solid #fff; }
         .btn-ignore { background: #ffeaa7; color: #000; }
         .btn-ignore.active { outline: 2px solid #fff; }
+        .btn-copy { background: #70a1ff; color: #000; }
+        .btn-copy.copied { background: #7bed9f; }
+        .copy-cell { text-align: center; }
         .progress-bar { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-bottom: 1.5rem; }
         .progress-bar .bar { width: 300px; height: 8px; background: #16213e; border-radius: 4px; overflow: hidden; }
         .progress-bar .bar-fill { height: 100%; background: #7bed9f; border-radius: 4px; transition: width 0.3s; }
@@ -311,6 +324,7 @@ Check whether `env-diff-report.html` already exists at the workspace root.
                 <th onclick="sortTable(6)">Issue</th>
                 <th onclick="sortTable(7)">Expected</th>
                 <th onclick="sortTable(8)">Actual</th>
+                <th style="width:40px">Copy</th>
             </tr>
         </thead>
         <tbody>
@@ -330,6 +344,18 @@ Check whether `env-diff-report.html` already exists at the workspace root.
             });
             updateProgress();
         })();
+        function copyIssue(btn) {
+            const row = btn.closest('tr');
+            const file = row.cells[5].textContent.trim();
+            const issue = row.cells[6].textContent.trim();
+            const expected = row.cells[7].textContent.trim();
+            const actual = row.cells[8].textContent.trim();
+            const text = `File: ${file}\nIssue: ${issue}\nExpected: ${expected}\nActual: ${actual}`;
+            navigator.clipboard.writeText(text).then(() => {
+                btn.classList.add('copied'); btn.textContent = '✓';
+                setTimeout(() => { btn.classList.remove('copied'); btn.textContent = '📋'; }, 1500);
+            });
+        }
         function markFixed(btn) {
             const row = btn.closest('tr'); const wasFixed = row.classList.contains('fixed');
             row.classList.remove('fixed', 'ignored'); btn.closest('td').querySelector('.btn-ignore').classList.remove('active');
@@ -407,8 +433,9 @@ Check whether `env-diff-report.html` already exists at the workspace root.
 - Ignored (expected) rows: yellow-tinted background `#2e2a1a` with `#ffeaa7` text.
 - Status column: two small buttons per row. Green ✓ marks Fixed. Yellow — marks Expected or Irrelevant.
 - The active button has a white outline. Clicking a button toggles it. Clicking the other button switches state.
+- Copy column (last): a 📋 button that copies the file, issue, expected, and actual text as a multi-line string, then flashes ✓.
 - The progress bar shows "X fixed · Y ignored · Z remaining". The fill counts fixed and ignored together.
-- Fixed and ignored state persist in `localStorage`.
+- Fixed and ignored state persist in `localStorage`. This state is visual only. The agent cannot read it, so a command that needs to know which rows are fixed or ignored must derive it (see `change-description.md`) or ask the user for row numbers.
 - Search is a full-text filter over all row content.
 - Filters cover priority (P0 to P3), environment (dev, uat, prod), and status (Fixed, Ignored, Remaining).
 - Columns sort when the header is clicked.
@@ -420,7 +447,7 @@ Check whether `env-diff-report.html` already exists at the workspace root.
 2. If `env-diff-report.html` exists, update it in place (Step 7). Otherwise build it from the template.
 3. Write the file at the workspace root.
 4. Open it in the default browser: `open env-diff-report.html` on macOS, `xdg-open env-diff-report.html` on Linux, `start env-diff-report.html` on Windows.
-5. Tell the user the counts per priority and the path of the report. If you skipped Step 4 or applied any default the user may not expect, say so in one line.
+5. Tell the user the counts per priority and the path of the report. Mention that they can ask for a change description once they have fixed issues (see `change-description.md`). If you skipped Step 4 or applied any default the user may not expect, say so in one line.
 
 ## Categories Reference
 

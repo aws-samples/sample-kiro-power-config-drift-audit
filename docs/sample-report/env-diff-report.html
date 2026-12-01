@@ -40,6 +40,9 @@
         .btn-fix.active { outline: 2px solid #fff; }
         .btn-ignore { background: #ffeaa7; color: #000; }
         .btn-ignore.active { outline: 2px solid #fff; }
+        .btn-copy { background: #70a1ff; color: #000; }
+        .btn-copy.copied { background: #7bed9f; }
+        .copy-cell { text-align: center; }
         .progress-bar { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-bottom: 1.5rem; }
         .progress-bar .bar { width: 300px; height: 8px; background: #16213e; border-radius: 4px; overflow: hidden; }
         .progress-bar .bar-fill { height: 100%; background: #7bed9f; border-radius: 4px; transition: width 0.3s; }
@@ -59,11 +62,11 @@
 </head>
 <body>
     <h1>🔍 Environment Diff Report</h1>
-    <p class="subtitle">Generated: 2026-12-01 | Repo: orders-platform | Environments: dev, uat, prod (sandbox ignored)</p>
+    <p class="subtitle">Generated: 2026-12-02 | Repo: orders-platform | Environments: dev, uat, prod (sandbox ignored)</p>
     <div class="summary">
-        <div class="summary-card p0"><div class="count">9</div><div class="label">Critical (P0)</div></div>
+        <div class="summary-card p0"><div class="count">10</div><div class="label">Critical (P0)</div></div>
         <div class="summary-card p1"><div class="count">10</div><div class="label">High (P1)</div></div>
-        <div class="summary-card p2"><div class="count">14</div><div class="label">Medium (P2)</div></div>
+        <div class="summary-card p2"><div class="count">13</div><div class="label">Medium (P2)</div></div>
         <div class="summary-card p3"><div class="count">2</div><div class="label">Low (P3)</div></div>
     </div>
     <div class="search-box"><input type="text" id="searchInput" placeholder="Search issues, files, categories..." oninput="searchRows()"></div>
@@ -97,394 +100,430 @@
                 <th onclick="sortTable(6)">Issue</th>
                 <th onclick="sortTable(7)">Expected</th>
                 <th onclick="sortTable(8)">Actual</th>
+                <th style="width:40px">Copy</th>
             </tr>
         </thead>
         <tbody>
             <tr data-priority="P0" data-env="uat">
-    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
-    <td>1</td>
-    <td><span class="priority-badge priority-P0">P0</span></td>
-    <td><span class="env-badge env-uat">uat</span></td>
-    <td>References</td>
-    <td class="file-path">environments/uat/app.yaml</td>
-    <td>packages[orders-service].policyFile points to a file that does not exist (checked the uat folder, then the repo root)</td>
-    <td>iam/lambda-policy.json (exists in every environment)</td>
-    <td>iam/lambda-policy-v2.json (not found)</td>
-</tr>
-<tr data-priority="P0" data-env="prod">
-    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
-    <td>2</td>
-    <td><span class="priority-badge priority-P0">P0</span></td>
-    <td><span class="env-badge env-prod">prod</span></td>
-    <td>Directory Structure</td>
-    <td class="file-path">environments/prod/tables</td>
-    <td>Directory exists in dev and uat but not in prod; a whole category of resource config is absent</td>
-    <td>tables/ directory (contains orders-table.yaml)</td>
-    <td>Missing</td>
-</tr>
-<tr data-priority="P0" data-env="prod">
-    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
-    <td>3</td>
-    <td><span class="priority-badge priority-P0">P0</span></td>
-    <td><span class="env-badge env-prod">prod</span></td>
-    <td>Environment Variables</td>
-    <td class="file-path">environments/prod/app.env</td>
-    <td>Variable missing from prod</td>
-    <td>FEATURE_FLAG_NEW_CHECKOUT (present in dev and uat)</td>
-    <td>Missing</td>
-</tr>
-<tr data-priority="P0" data-env="prod">
-    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
-    <td>4</td>
-    <td><span class="priority-badge priority-P0">P0</span></td>
-    <td><span class="env-badge env-prod">prod</span></td>
-    <td>Environment Variables</td>
-    <td class="file-path">environments/prod/parameters.json</td>
-    <td>CloudFormation parameter missing from prod</td>
-    <td>Parameters.EnableXRay (present in dev and uat)</td>
-    <td>Missing</td>
-</tr>
-<tr data-priority="P0" data-env="prod">
-    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
-    <td>5</td>
-    <td><span class="priority-badge priority-P0">P0</span></td>
-    <td><span class="env-badge env-prod">prod</span></td>
-    <td>Main Config</td>
-    <td class="file-path">environments/prod/app.yaml</td>
-    <td>Deployable unit missing from packages</td>
-    <td>packages includes notifications-service (dev and uat)</td>
-    <td>Missing</td>
-</tr>
-<tr data-priority="P0" data-env="prod">
-    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
-    <td>6</td>
-    <td><span class="priority-badge priority-P0">P0</span></td>
-    <td><span class="env-badge env-prod">prod</span></td>
-    <td>Main Config</td>
-    <td class="file-path">environments/prod/app.yaml</td>
-    <td>Secret missing from secrets list</td>
-    <td>/orders-platform/prod/payment-api-key (dev and uat list their own payment-api-key)</td>
-    <td>Missing</td>
-</tr>
-<tr data-priority="P0" data-env="prod">
-    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
-    <td>7</td>
-    <td><span class="priority-badge priority-P0">P0</span></td>
-    <td><span class="env-badge env-prod">prod</span></td>
-    <td>OpenAPI</td>
-    <td class="file-path">environments/prod/api/openapi.yaml</td>
-    <td>Path missing from API spec</td>
-    <td>Path /health (present in dev and uat)</td>
-    <td>Missing</td>
-</tr>
-<tr data-priority="P0" data-env="prod">
-    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
-    <td>8</td>
-    <td><span class="priority-badge priority-P0">P0</span></td>
-    <td><span class="env-badge env-prod">prod</span></td>
-    <td>Placeholders</td>
-    <td class="file-path">environments/prod/parameters.json</td>
-    <td>Placeholder value in the last environment (whole word TODO in Parameters.AlarmEmail)</td>
-    <td>A real alarm email address</td>
-    <td>TODO-set-before-release</td>
-</tr>
-<tr data-priority="P0" data-env="prod">
-    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
-    <td>9</td>
-    <td><span class="priority-badge priority-P0">P0</span></td>
-    <td><span class="env-badge env-prod">prod</span></td>
-    <td>References</td>
-    <td class="file-path">environments/prod/app.yaml</td>
-    <td>packages[orders-service].tableConfig points to a file that does not exist because the tables/ directory is missing in prod</td>
-    <td>tables/orders-table.yaml</td>
-    <td>tables/orders-table.yaml (not found)</td>
-</tr>
-<tr data-priority="P1" data-env="uat">
-    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
-    <td>10</td>
-    <td><span class="priority-badge priority-P1">P1</span></td>
-    <td><span class="env-badge env-uat">uat</span></td>
-    <td>Environment Variables</td>
-    <td class="file-path">environments/uat/app.env</td>
-    <td>Duplicate key in the same file; parsers keep the last value, so LOG_LEVEL=debug silently overrides LOG_LEVEL=info</td>
-    <td>Each key defined once</td>
-    <td>LOG_LEVEL defined twice (info, then debug)</td>
-</tr>
-<tr data-priority="P1" data-env="uat">
-    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
-    <td>11</td>
-    <td><span class="priority-badge priority-P1">P1</span></td>
-    <td><span class="env-badge env-uat">uat</span></td>
-    <td>OpenAPI</td>
-    <td class="file-path">environments/uat/api/openapi.yaml</td>
-    <td>Method missing on path /orders/{orderId}</td>
-    <td>delete (present in dev and prod)</td>
-    <td>Missing</td>
-</tr>
-<tr data-priority="P1" data-env="uat">
-    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
-    <td>12</td>
-    <td><span class="priority-badge priority-P1">P1</span></td>
-    <td><span class="env-badge env-uat">uat</span></td>
-    <td>Roles</td>
-    <td class="file-path">environments/uat/iam/cross-account-role.json</td>
-    <td>Trust-policy Condition missing from the AssumeRole statement</td>
-    <td>Condition.StringEquals sts:ExternalId (present in dev and prod)</td>
-    <td>No Condition</td>
-</tr>
-<tr data-priority="P1" data-env="uat">
-    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
-    <td>13</td>
-    <td><span class="priority-badge priority-P1">P1</span></td>
-    <td><span class="env-badge env-uat">uat</span></td>
-    <td>Scripts</td>
-    <td class="file-path">environments/uat/scripts/rotate-keys.sh</td>
-    <td>Script exists in dev and prod but not in uat</td>
-    <td>scripts/rotate-keys.sh</td>
-    <td>Missing</td>
-</tr>
-<tr data-priority="P1" data-env="prod">
-    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
-    <td>14</td>
-    <td><span class="priority-badge priority-P1">P1</span></td>
-    <td><span class="env-badge env-prod">prod</span></td>
-    <td>Credentials</td>
-    <td class="file-path">environments/prod/app.env</td>
-    <td>Hardcoded credential: PAYMENT_API_KEY holds a literal live API key (value redacted) instead of an ssm: reference (dev and uat use ssm:)</td>
-    <td>ssm: reference to /orders-platform/prod/payment-api-key</td>
-    <td>sk_l…</td>
-</tr>
-<tr data-priority="P1" data-env="prod">
-    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
-    <td>15</td>
-    <td><span class="priority-badge priority-P1">P1</span></td>
-    <td><span class="env-badge env-prod">prod</span></td>
-    <td>Main Config</td>
-    <td class="file-path">environments/prod/app.yaml</td>
-    <td>Top-level field missing</td>
-    <td>logRetentionDays (present in dev and uat)</td>
-    <td>Missing</td>
-</tr>
-<tr data-priority="P1" data-env="prod">
-    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
-    <td>16</td>
-    <td><span class="priority-badge priority-P1">P1</span></td>
-    <td><span class="env-badge env-prod">prod</span></td>
-    <td>Main Config</td>
-    <td class="file-path">environments/prod/app.yaml</td>
-    <td>Cross-account role missing from crossAccountRoles</td>
-    <td>orders-platform-prod-deployer (dev and uat each have a deployer role)</td>
-    <td>Missing</td>
-</tr>
-<tr data-priority="P1" data-env="prod">
-    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
-    <td>17</td>
-    <td><span class="priority-badge priority-P1">P1</span></td>
-    <td><span class="env-badge env-prod">prod</span></td>
-    <td>Permissions</td>
-    <td class="file-path">environments/prod/iam/lambda-policy.json</td>
-    <td>Action missing in statement OrdersTable</td>
-    <td>dynamodb:Query (present in dev and uat)</td>
-    <td>Missing</td>
-</tr>
-<tr data-priority="P1" data-env="prod">
-    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
-    <td>18</td>
-    <td><span class="priority-badge priority-P1">P1</span></td>
-    <td><span class="env-badge env-prod">prod</span></td>
-    <td>Permissions</td>
-    <td class="file-path">environments/prod/iam/lambda-policy.json</td>
-    <td>Action missing in statement OrdersQueue</td>
-    <td>sqs:DeleteMessage (present in dev and uat)</td>
-    <td>Missing</td>
-</tr>
-<tr data-priority="P1" data-env="prod">
-    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
-    <td>19</td>
-    <td><span class="priority-badge priority-P1">P1</span></td>
-    <td><span class="env-badge env-prod">prod</span></td>
-    <td>Scripts</td>
-    <td class="file-path">environments/prod/scripts/seed-data.sh</td>
-    <td>Empty file (zero bytes) in a non-first environment</td>
-    <td>Script body like dev and uat (141 bytes)</td>
-    <td>0 bytes</td>
-</tr>
-<tr data-priority="P2" data-env="dev">
-    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
-    <td>20</td>
-    <td><span class="priority-badge priority-P2">P2</span></td>
-    <td><span class="env-badge env-dev">dev</span></td>
-    <td>Environment Variables</td>
-    <td class="file-path">environments/dev/debug.env</td>
-    <td>File exists in only one environment (dev); not found in uat or prod</td>
-    <td>Same file in uat and prod, or confirm it is dev-only</td>
-    <td>Present only in dev (16 bytes)</td>
-</tr>
-<tr data-priority="P2" data-env="uat">
-    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
-    <td>21</td>
-    <td><span class="priority-badge priority-P2">P2</span></td>
-    <td><span class="env-badge env-uat">uat</span></td>
-    <td>Environment Variables</td>
-    <td class="file-path">environments/uat/parameters.json</td>
-    <td>Wrong-environment value: Parameters.Environment names another environment</td>
-    <td>uat</td>
-    <td>dev</td>
-</tr>
-<tr data-priority="P2" data-env="uat">
-    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
-    <td>22</td>
-    <td><span class="priority-badge priority-P2">P2</span></td>
-    <td><span class="env-badge env-uat">uat</span></td>
-    <td>Main Config</td>
-    <td class="file-path">environments/uat/app.yaml</td>
-    <td>Wrong-environment value in ssmParameters: path uses the dev identifier</td>
-    <td>/orders-platform/uat/inventory-service/function-name</td>
-    <td>/orders-platform/dev/inventory-service/function-name</td>
-</tr>
-<tr data-priority="P2" data-env="uat">
-    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
-    <td>23</td>
-    <td><span class="priority-badge priority-P2">P2</span></td>
-    <td><span class="env-badge env-uat">uat</span></td>
-    <td>OpenAPI</td>
-    <td class="file-path">environments/uat/api/openapi.yaml</td>
-    <td>Integration URI for /health GET targets the dev account and dev function</td>
-    <td>arn:aws:lambda:us-east-1:222222222222:function:orders-health-uat (uat account and name)</td>
-    <td>arn:aws:lambda:us-east-1:111111111111:function:orders-health-dev</td>
-</tr>
-<tr data-priority="P2" data-env="uat">
-    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
-    <td>24</td>
-    <td><span class="priority-badge priority-P2">P2</span></td>
-    <td><span class="env-badge env-uat">uat</span></td>
-    <td>OpenAPI</td>
-    <td class="file-path">environments/uat/api/openapi.yaml</td>
-    <td>Parameter missing on /orders GET</td>
-    <td>Query parameter limit (present in dev and prod)</td>
-    <td>Missing</td>
-</tr>
-<tr data-priority="P2" data-env="uat">
-    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
-    <td>25</td>
-    <td><span class="priority-badge priority-P2">P2</span></td>
-    <td><span class="env-badge env-uat">uat</span></td>
-    <td>Placeholders</td>
-    <td class="file-path">environments/uat/app.env</td>
-    <td>Placeholder value in a middle environment (TABLE_NAME)</td>
-    <td>orders-uat</td>
-    <td>CHANGEME</td>
-</tr>
-<tr data-priority="P2" data-env="uat">
-    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
-    <td>26</td>
-    <td><span class="priority-badge priority-P2">P2</span></td>
-    <td><span class="env-badge env-uat">uat</span></td>
-    <td>Resource Config</td>
-    <td class="file-path">environments/uat/tables/orders-table.yaml</td>
-    <td>Different array length in globalSecondaryIndexes</td>
-    <td>2 entries (byCustomer, byStatus) as in dev</td>
-    <td>1 entry (byCustomer)</td>
-</tr>
-<tr data-priority="P2" data-env="prod">
-    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
-    <td>27</td>
-    <td><span class="priority-badge priority-P2">P2</span></td>
-    <td><span class="env-badge env-prod">prod</span></td>
-    <td>Environment Variables</td>
-    <td class="file-path">environments/prod/app.env</td>
-    <td>Wrong-environment value: ORDERS_QUEUE_URL uses the dev account ID and the orders-dev queue</td>
-    <td>https://sqs.us-east-1.amazonaws.com/333333333333/orders-prod</td>
-    <td>https://sqs.us-east-1.amazonaws.com/111111111111/orders-dev</td>
-</tr>
-<tr data-priority="P2" data-env="prod">
-    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
-    <td>28</td>
-    <td><span class="priority-badge priority-P2">P2</span></td>
-    <td><span class="env-badge env-prod">prod</span></td>
-    <td>Environment Variables</td>
-    <td class="file-path">environments/prod/app.env</td>
-    <td>Sandbox endpoint in the last environment: PAYMENT_API_URL</td>
-    <td>A production payments endpoint</td>
-    <td>https://api.sandbox.payments.example.com</td>
-</tr>
-<tr data-priority="P2" data-env="prod">
-    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
-    <td>29</td>
-    <td><span class="priority-badge priority-P2">P2</span></td>
-    <td><span class="env-badge env-prod">prod</span></td>
-    <td>Environment Variables</td>
-    <td class="file-path">environments/prod/network.tfvars</td>
-    <td>Different list length in private_subnet_cidrs (check whether a third AZ is intended)</td>
-    <td>2 entries (dev and uat)</td>
-    <td>3 entries</td>
-</tr>
-<tr data-priority="P2" data-env="prod">
-    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
-    <td>30</td>
-    <td><span class="priority-badge priority-P2">P2</span></td>
-    <td><span class="env-badge env-prod">prod</span></td>
-    <td>Main Config</td>
-    <td class="file-path">environments/prod/app.yaml</td>
-    <td>Nested key missing under apiGateway.throttling</td>
-    <td>burstLimit (present in dev and uat)</td>
-    <td>Missing</td>
-</tr>
-<tr data-priority="P2" data-env="prod">
-    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
-    <td>31</td>
-    <td><span class="priority-badge priority-P2">P2</span></td>
-    <td><span class="env-badge env-prod">prod</span></td>
-    <td>Main Config</td>
-    <td class="file-path">environments/prod/app.yaml</td>
-    <td>Tag key missing</td>
-    <td>tags.CostCenter (present in dev and uat)</td>
-    <td>Missing</td>
-</tr>
-<tr data-priority="P2" data-env="prod">
-    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
-    <td>32</td>
-    <td><span class="priority-badge priority-P2">P2</span></td>
-    <td><span class="env-badge env-prod">prod</span></td>
-    <td>Permissions</td>
-    <td class="file-path">environments/prod/iam/lambda-policy.json</td>
-    <td>Wrong-environment value: ReadSecrets resource points to the uat secret path</td>
-    <td>arn:aws:secretsmanager:us-east-1:333333333333:secret:/orders-platform/prod/*</td>
-    <td>arn:aws:secretsmanager:us-east-1:333333333333:secret:/orders-platform/uat/*</td>
-</tr>
-<tr data-priority="P2" data-env="prod">
-    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
-    <td>33</td>
-    <td><span class="priority-badge priority-P2">P2</span></td>
-    <td><span class="env-badge env-prod">prod</span></td>
-    <td>Secrets</td>
-    <td class="file-path">environments/prod/app.yaml</td>
-    <td>Wrong-environment value and naming mismatch: secret name uses the uat identifier</td>
-    <td>/orders-platform/prod/db-credentials</td>
-    <td>/orders-platform/uat/db-credentials</td>
-</tr>
-<tr data-priority="P3" data-env="dev">
-    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
-    <td>34</td>
-    <td><span class="priority-badge priority-P3">P3</span></td>
-    <td><span class="env-badge env-dev">dev</span></td>
-    <td>Placeholders</td>
-    <td class="file-path">environments/dev/app.env</td>
-    <td>Placeholder value in the first environment (NOTIFICATION_TOPIC_ARN)</td>
-    <td>An SNS topic ARN such as arn:aws:sns:us-east-1:111111111111:orders-notifications-dev</td>
-    <td>TODO</td>
-</tr>
-<tr data-priority="P3" data-env="prod">
-    <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
-    <td>35</td>
-    <td><span class="priority-badge priority-P3">P3</span></td>
-    <td><span class="env-badge env-prod">prod</span></td>
-    <td>Documentation</td>
-    <td class="file-path">environments/prod/docs/RUNBOOK.md</td>
-    <td>Documentation file exists in dev and uat but not in prod</td>
-    <td>docs/RUNBOOK.md</td>
-    <td>Missing</td>
-</tr>
+                <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+                <td>1</td>
+                <td><span class="priority-badge priority-P0">P0</span></td>
+                <td><span class="env-badge env-uat">uat</span></td>
+                <td>References</td>
+                <td class="file-path">environments/uat/app.yaml</td>
+                <td>packages[orders-service].policyFile points to a file that does not exist</td>
+                <td>iam/lambda-policy.json (as in dev and prod)</td>
+                <td>iam/lambda-policy-v2.json (file not found)</td>
+                <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+            </tr>
+            <tr data-priority="P0" data-env="prod">
+                <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+                <td>2</td>
+                <td><span class="priority-badge priority-P0">P0</span></td>
+                <td><span class="env-badge env-prod">prod</span></td>
+                <td>Directory Structure</td>
+                <td class="file-path">environments/prod/tables</td>
+                <td>Directory exists in dev and uat but is missing in prod</td>
+                <td>tables/ directory (with orders-table.yaml)</td>
+                <td>Missing</td>
+                <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+            </tr>
+            <tr data-priority="P0" data-env="prod">
+                <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+                <td>3</td>
+                <td><span class="priority-badge priority-P0">P0</span></td>
+                <td><span class="env-badge env-prod">prod</span></td>
+                <td>Environment Variables</td>
+                <td class="file-path">environments/prod/app.env</td>
+                <td>Variable missing compared with dev and uat</td>
+                <td>FEATURE_FLAG_NEW_CHECKOUT present</td>
+                <td>Missing</td>
+                <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+            </tr>
+            <tr data-priority="P0" data-env="prod">
+                <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+                <td>4</td>
+                <td><span class="priority-badge priority-P0">P0</span></td>
+                <td><span class="env-badge env-prod">prod</span></td>
+                <td>Environment Variables</td>
+                <td class="file-path">environments/prod/parameters.json</td>
+                <td>CloudFormation parameter missing compared with dev and uat</td>
+                <td>Parameters.EnableXRay present</td>
+                <td>Missing</td>
+                <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+            </tr>
+            <tr data-priority="P0" data-env="prod">
+                <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+                <td>5</td>
+                <td><span class="priority-badge priority-P0">P0</span></td>
+                <td><span class="env-badge env-prod">prod</span></td>
+                <td>Main Config</td>
+                <td class="file-path">environments/prod/app.yaml</td>
+                <td>Deployable unit missing from packages</td>
+                <td>packages includes notifications-service (dev, uat)</td>
+                <td>Missing</td>
+                <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+            </tr>
+            <tr data-priority="P0" data-env="prod">
+                <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+                <td>6</td>
+                <td><span class="priority-badge priority-P0">P0</span></td>
+                <td><span class="env-badge env-prod">prod</span></td>
+                <td>OpenAPI</td>
+                <td class="file-path">environments/prod/api/openapi.yaml</td>
+                <td>Path missing compared with dev and uat</td>
+                <td>Path /health (get)</td>
+                <td>Missing</td>
+                <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+            </tr>
+            <tr data-priority="P0" data-env="prod">
+                <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+                <td>7</td>
+                <td><span class="priority-badge priority-P0">P0</span></td>
+                <td><span class="env-badge env-prod">prod</span></td>
+                <td>Placeholders</td>
+                <td class="file-path">environments/prod/parameters.json</td>
+                <td>Placeholder value in the last environment (Parameters.AlarmEmail)</td>
+                <td>A real alarm email address</td>
+                <td>TODO-set-before-release</td>
+                <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+            </tr>
+            <tr data-priority="P0" data-env="prod">
+                <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+                <td>8</td>
+                <td><span class="priority-badge priority-P0">P0</span></td>
+                <td><span class="env-badge env-prod">prod</span></td>
+                <td>References</td>
+                <td class="file-path">environments/prod/app.yaml</td>
+                <td>packages[orders-service].tableConfig points to a file that does not exist because the tables/ directory is missing in prod</td>
+                <td>tables/orders-table.yaml</td>
+                <td>tables/orders-table.yaml (file not found)</td>
+                <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+            </tr>
+            <tr data-priority="P0" data-env="prod">
+                <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+                <td>9</td>
+                <td><span class="priority-badge priority-P0">P0</span></td>
+                <td><span class="env-badge env-prod">prod</span></td>
+                <td>Secrets</td>
+                <td class="file-path">environments/prod/app.yaml</td>
+                <td>Secret listed in dev and uat is missing from prod</td>
+                <td>/orders-platform/prod/payment-api-key in secrets</td>
+                <td>Missing</td>
+                <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+            </tr>
+            <tr data-priority="P0" data-env="prod">
+                <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+                <td>10</td>
+                <td><span class="priority-badge priority-P0">P0</span></td>
+                <td><span class="env-badge env-prod">prod</span></td>
+                <td>Secrets</td>
+                <td class="file-path">environments/prod/app.yaml</td>
+                <td>Secret name carries the uat environment identifier (also matches rules 5.2 and 5.3). Reported at P0 because Step 4 treats the prod db-credentials secret as missing</td>
+                <td>/orders-platform/prod/db-credentials</td>
+                <td>/orders-platform/uat/db-credentials</td>
+                <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+            </tr>
+            <tr data-priority="P1" data-env="uat">
+                <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+                <td>11</td>
+                <td><span class="priority-badge priority-P1">P1</span></td>
+                <td><span class="env-badge env-uat">uat</span></td>
+                <td>Environment Variables</td>
+                <td class="file-path">environments/uat/app.env</td>
+                <td>Duplicate key in the same file; parsers keep the last value (debug)</td>
+                <td>LOG_LEVEL defined once</td>
+                <td>LOG_LEVEL defined twice (info, then debug)</td>
+                <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+            </tr>
+            <tr data-priority="P1" data-env="uat">
+                <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+                <td>12</td>
+                <td><span class="priority-badge priority-P1">P1</span></td>
+                <td><span class="env-badge env-uat">uat</span></td>
+                <td>OpenAPI</td>
+                <td class="file-path">environments/uat/api/openapi.yaml</td>
+                <td>Method missing on path /orders/{orderId} compared with dev and prod</td>
+                <td>get, put, delete</td>
+                <td>delete missing</td>
+                <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+            </tr>
+            <tr data-priority="P1" data-env="uat">
+                <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+                <td>13</td>
+                <td><span class="priority-badge priority-P1">P1</span></td>
+                <td><span class="env-badge env-uat">uat</span></td>
+                <td>Roles</td>
+                <td class="file-path">environments/uat/iam/cross-account-role.json</td>
+                <td>Trust-policy Condition missing compared with dev and prod</td>
+                <td>Condition.StringEquals sts:ExternalId</td>
+                <td>No Condition on the trust statement</td>
+                <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+            </tr>
+            <tr data-priority="P1" data-env="uat">
+                <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+                <td>14</td>
+                <td><span class="priority-badge priority-P1">P1</span></td>
+                <td><span class="env-badge env-uat">uat</span></td>
+                <td>Scripts</td>
+                <td class="file-path">environments/uat/scripts/rotate-keys.sh</td>
+                <td>Script exists in dev and prod but is missing in uat</td>
+                <td>scripts/rotate-keys.sh</td>
+                <td>Missing</td>
+                <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+            </tr>
+            <tr data-priority="P1" data-env="prod">
+                <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+                <td>15</td>
+                <td><span class="priority-badge priority-P1">P1</span></td>
+                <td><span class="env-badge env-prod">prod</span></td>
+                <td>Credentials</td>
+                <td class="file-path">environments/prod/app.env</td>
+                <td>Hardcoded live credential in PAYMENT_API_KEY (value starts sk_l…). Use an ssm: reference like dev and uat</td>
+                <td>ssm:/orders-platform/prod/payment-api-key</td>
+                <td>sk_l… (redacted)</td>
+                <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+            </tr>
+            <tr data-priority="P1" data-env="prod">
+                <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+                <td>16</td>
+                <td><span class="priority-badge priority-P1">P1</span></td>
+                <td><span class="env-badge env-prod">prod</span></td>
+                <td>Main Config</td>
+                <td class="file-path">environments/prod/app.yaml</td>
+                <td>Top-level field missing compared with dev and uat</td>
+                <td>logRetentionDays</td>
+                <td>Missing</td>
+                <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+            </tr>
+            <tr data-priority="P1" data-env="prod">
+                <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+                <td>17</td>
+                <td><span class="priority-badge priority-P1">P1</span></td>
+                <td><span class="env-badge env-prod">prod</span></td>
+                <td>Main Config</td>
+                <td class="file-path">environments/prod/app.yaml</td>
+                <td>Cross-account role missing from crossAccountRoles</td>
+                <td>orders-platform-prod-audit-reader and orders-platform-prod-deployer</td>
+                <td>Only orders-platform-prod-audit-reader</td>
+                <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+            </tr>
+            <tr data-priority="P1" data-env="prod">
+                <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+                <td>18</td>
+                <td><span class="priority-badge priority-P1">P1</span></td>
+                <td><span class="env-badge env-prod">prod</span></td>
+                <td>Permissions</td>
+                <td class="file-path">environments/prod/iam/lambda-policy.json</td>
+                <td>Action missing in statement OrdersTable compared with dev and uat</td>
+                <td>dynamodb:GetItem, PutItem, UpdateItem, Query</td>
+                <td>dynamodb:Query missing</td>
+                <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+            </tr>
+            <tr data-priority="P1" data-env="prod">
+                <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+                <td>19</td>
+                <td><span class="priority-badge priority-P1">P1</span></td>
+                <td><span class="env-badge env-prod">prod</span></td>
+                <td>Permissions</td>
+                <td class="file-path">environments/prod/iam/lambda-policy.json</td>
+                <td>Action missing in statement OrdersQueue compared with dev and uat</td>
+                <td>sqs:SendMessage, ReceiveMessage, DeleteMessage</td>
+                <td>sqs:DeleteMessage missing</td>
+                <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+            </tr>
+            <tr data-priority="P1" data-env="prod">
+                <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+                <td>20</td>
+                <td><span class="priority-badge priority-P1">P1</span></td>
+                <td><span class="env-badge env-prod">prod</span></td>
+                <td>Scripts</td>
+                <td class="file-path">environments/prod/scripts/seed-data.sh</td>
+                <td>Empty file (zero bytes); dev and uat have 141 bytes</td>
+                <td>Seed script content</td>
+                <td>0 bytes</td>
+                <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+            </tr>
+            <tr data-priority="P2" data-env="dev">
+                <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+                <td>21</td>
+                <td><span class="priority-badge priority-P2">P2</span></td>
+                <td><span class="env-badge env-dev">dev</span></td>
+                <td>Environment Variables</td>
+                <td class="file-path">environments/dev/debug.env</td>
+                <td>File exists only in dev and not in uat or prod</td>
+                <td>Not present, or present in every environment</td>
+                <td>Only in dev (16 bytes, LOG_LEVEL=trace)</td>
+                <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+            </tr>
+            <tr data-priority="P2" data-env="uat">
+                <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+                <td>22</td>
+                <td><span class="priority-badge priority-P2">P2</span></td>
+                <td><span class="env-badge env-uat">uat</span></td>
+                <td>Environment Variables</td>
+                <td class="file-path">environments/uat/parameters.json</td>
+                <td>Parameters.Environment holds another environment name</td>
+                <td>uat</td>
+                <td>dev</td>
+                <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+            </tr>
+            <tr data-priority="P2" data-env="uat">
+                <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+                <td>23</td>
+                <td><span class="priority-badge priority-P2">P2</span></td>
+                <td><span class="env-badge env-uat">uat</span></td>
+                <td>Main Config</td>
+                <td class="file-path">environments/uat/app.yaml</td>
+                <td>ssmParameters entry carries the dev environment identifier (matches 5.2 and 5.3)</td>
+                <td>/orders-platform/uat/inventory-service/function-name</td>
+                <td>/orders-platform/dev/inventory-service/function-name</td>
+                <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+            </tr>
+            <tr data-priority="P2" data-env="uat">
+                <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+                <td>24</td>
+                <td><span class="priority-badge priority-P2">P2</span></td>
+                <td><span class="env-badge env-uat">uat</span></td>
+                <td>OpenAPI</td>
+                <td class="file-path">environments/uat/api/openapi.yaml</td>
+                <td>Parameter missing on GET /orders compared with dev and prod</td>
+                <td>Query parameter limit</td>
+                <td>Missing</td>
+                <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+            </tr>
+            <tr data-priority="P2" data-env="uat">
+                <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+                <td>25</td>
+                <td><span class="priority-badge priority-P2">P2</span></td>
+                <td><span class="env-badge env-uat">uat</span></td>
+                <td>OpenAPI</td>
+                <td class="file-path">environments/uat/api/openapi.yaml</td>
+                <td>Integration URI on GET /health targets the dev environment (account 111111111111, function orders-health-dev)</td>
+                <td>Function in account 222222222222, orders-health-uat</td>
+                <td>arn:aws:lambda:us-east-1:111111111111:function:orders-health-dev</td>
+                <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+            </tr>
+            <tr data-priority="P2" data-env="uat">
+                <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+                <td>26</td>
+                <td><span class="priority-badge priority-P2">P2</span></td>
+                <td><span class="env-badge env-uat">uat</span></td>
+                <td>Placeholders</td>
+                <td class="file-path">environments/uat/app.env</td>
+                <td>Placeholder value in a middle environment (TABLE_NAME)</td>
+                <td>orders-uat</td>
+                <td>CHANGEME</td>
+                <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+            </tr>
+            <tr data-priority="P2" data-env="uat">
+                <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+                <td>27</td>
+                <td><span class="priority-badge priority-P2">P2</span></td>
+                <td><span class="env-badge env-uat">uat</span></td>
+                <td>Resource Config</td>
+                <td class="file-path">environments/uat/tables/orders-table.yaml</td>
+                <td>Different array length in globalSecondaryIndexes (dev and uat differ, so the later environment is blamed)</td>
+                <td>2 entries (byCustomer, byStatus) as in dev</td>
+                <td>1 entry (byCustomer)</td>
+                <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+            </tr>
+            <tr data-priority="P2" data-env="prod">
+                <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+                <td>28</td>
+                <td><span class="priority-badge priority-P2">P2</span></td>
+                <td><span class="env-badge env-prod">prod</span></td>
+                <td>Environment Variables</td>
+                <td class="file-path">environments/prod/app.env</td>
+                <td>ORDERS_QUEUE_URL points at the dev queue (dev account 111111111111, name orders-dev)</td>
+                <td>https://sqs.us-east-1.amazonaws.com/333333333333/orders-prod</td>
+                <td>https://sqs.us-east-1.amazonaws.com/111111111111/orders-dev</td>
+                <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+            </tr>
+            <tr data-priority="P2" data-env="prod">
+                <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+                <td>29</td>
+                <td><span class="priority-badge priority-P2">P2</span></td>
+                <td><span class="env-badge env-prod">prod</span></td>
+                <td>Environment Variables</td>
+                <td class="file-path">environments/prod/app.env</td>
+                <td>PAYMENT_API_URL is a sandbox endpoint in the last environment</td>
+                <td>Production payment API endpoint</td>
+                <td>https://api.sandbox.payments.example.com</td>
+                <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+            </tr>
+            <tr data-priority="P2" data-env="prod">
+                <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+                <td>30</td>
+                <td><span class="priority-badge priority-P2">P2</span></td>
+                <td><span class="env-badge env-prod">prod</span></td>
+                <td>Environment Variables</td>
+                <td class="file-path">environments/prod/network.tfvars</td>
+                <td>Different list length in private_subnet_cidrs (dev and uat have 2)</td>
+                <td>2 entries</td>
+                <td>3 entries</td>
+                <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+            </tr>
+            <tr data-priority="P2" data-env="prod">
+                <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+                <td>31</td>
+                <td><span class="priority-badge priority-P2">P2</span></td>
+                <td><span class="env-badge env-prod">prod</span></td>
+                <td>Main Config</td>
+                <td class="file-path">environments/prod/app.yaml</td>
+                <td>apiGateway.throttling key missing compared with dev and uat</td>
+                <td>rateLimit and burstLimit</td>
+                <td>burstLimit missing</td>
+                <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+            </tr>
+            <tr data-priority="P2" data-env="prod">
+                <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+                <td>32</td>
+                <td><span class="priority-badge priority-P2">P2</span></td>
+                <td><span class="env-badge env-prod">prod</span></td>
+                <td>Main Config</td>
+                <td class="file-path">environments/prod/app.yaml</td>
+                <td>Tag key missing compared with dev and uat</td>
+                <td>tags.CostCenter</td>
+                <td>Missing</td>
+                <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+            </tr>
+            <tr data-priority="P2" data-env="prod">
+                <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+                <td>33</td>
+                <td><span class="priority-badge priority-P2">P2</span></td>
+                <td><span class="env-badge env-prod">prod</span></td>
+                <td>Permissions</td>
+                <td class="file-path">environments/prod/iam/lambda-policy.json</td>
+                <td>Statement ReadSecrets resource uses the uat secret path</td>
+                <td>arn:aws:secretsmanager:us-east-1:333333333333:secret:/orders-platform/prod/*</td>
+                <td>arn:aws:secretsmanager:us-east-1:333333333333:secret:/orders-platform/uat/*</td>
+                <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+            </tr>
+            <tr data-priority="P3" data-env="dev">
+                <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+                <td>34</td>
+                <td><span class="priority-badge priority-P3">P3</span></td>
+                <td><span class="env-badge env-dev">dev</span></td>
+                <td>Placeholders</td>
+                <td class="file-path">environments/dev/app.env</td>
+                <td>Placeholder value in the first environment (NOTIFICATION_TOPIC_ARN)</td>
+                <td>An SNS topic ARN for dev</td>
+                <td>TODO</td>
+                <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+            </tr>
+            <tr data-priority="P3" data-env="prod">
+                <td class="action-cell"><button class="btn-fix" onclick="markFixed(this)" title="Fixed">✓</button><button class="btn-ignore" onclick="markIgnored(this)" title="Expected/Irrelevant">—</button></td>
+                <td>35</td>
+                <td><span class="priority-badge priority-P3">P3</span></td>
+                <td><span class="env-badge env-prod">prod</span></td>
+                <td>Documentation</td>
+                <td class="file-path">environments/prod/docs/RUNBOOK.md</td>
+                <td>File exists in dev and uat but is missing in prod</td>
+                <td>docs/RUNBOOK.md</td>
+                <td>Missing</td>
+                <td class="copy-cell"><button class="btn-copy" onclick="copyIssue(this)" title="Copy details">📋</button></td>
+            </tr>
         </tbody>
     </table>
     <script>
@@ -500,6 +539,18 @@
             });
             updateProgress();
         })();
+        function copyIssue(btn) {
+            const row = btn.closest('tr');
+            const file = row.cells[5].textContent.trim();
+            const issue = row.cells[6].textContent.trim();
+            const expected = row.cells[7].textContent.trim();
+            const actual = row.cells[8].textContent.trim();
+            const text = `File: ${file}\nIssue: ${issue}\nExpected: ${expected}\nActual: ${actual}`;
+            navigator.clipboard.writeText(text).then(() => {
+                btn.classList.add('copied'); btn.textContent = '✓';
+                setTimeout(() => { btn.classList.remove('copied'); btn.textContent = '📋'; }, 1500);
+            });
+        }
         function markFixed(btn) {
             const row = btn.closest('tr'); const wasFixed = row.classList.contains('fixed');
             row.classList.remove('fixed', 'ignored'); btn.closest('td').querySelector('.btn-ignore').classList.remove('active');

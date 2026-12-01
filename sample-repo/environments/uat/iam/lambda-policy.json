@@ -23,6 +23,15 @@
       "Resource": "arn:aws:sqs:us-east-1:222222222222:orders-uat"
     },
     {
+      "Sid": "WriteLogs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "Resource": "*"
+    },
+    {
       "Sid": "ReadSecrets",
       "Effect": "Allow",
       "Action": [
