@@ -1,0 +1,12 @@
+{
+  "Parameters": {
+    "Environment": "dev",
+    "AlarmEmail": "uat-alerts@example.com",
+    "LogRetentionDays": "30",
+    "EnableXRay": "true"
+  },
+  "Tags": {
+    "Project": "orders-platform",
+    "Environment": "uat"
+  }
+}

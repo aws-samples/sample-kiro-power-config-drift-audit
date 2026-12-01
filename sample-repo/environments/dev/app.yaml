@@ -1,0 +1,49 @@
+appName: orders-platform
+environment: dev
+account: "111111111111"
+region: us-east-1
+logRetentionDays: 14
+vpc:
+  vpcId: vpc-0dev0000000000001
+  subnetIds:
+    - subnet-0dev000000000a
+    - subnet-0dev000000000b
+apiGateway:
+  stageName: dev
+  openApiSpec: api/openapi.yaml
+  throttling:
+    rateLimit: 100
+    burstLimit: 200
+packages:
+  - name: orders-service
+    memorySize: 512
+    timeout: 30
+    environmentFile: app.env
+    policyFile: iam/lambda-policy.json
+    tableConfig: tables/orders-table.yaml
+  - name: inventory-service
+    memorySize: 256
+    timeout: 15
+    environmentFile: app.env
+    policyFile: iam/lambda-policy.json
+  - name: notifications-service
+    memorySize: 256
+    timeout: 15
+    environmentFile: app.env
+    policyFile: iam/lambda-policy.json
+secrets:
+  - /orders-platform/dev/db-credentials
+  - /orders-platform/dev/payment-api-key
+crossAccountRoles:
+  - name: orders-platform-dev-audit-reader
+    roleFile: iam/cross-account-role.json
+  - name: orders-platform-dev-deployer
+    roleFile: iam/cross-account-role.json
+ssmParameters:
+  - /orders-platform/dev/orders-service/function-name
+  - /orders-platform/dev/inventory-service/function-name
+tags:
+  Project: orders-platform
+  Owner: platform-team
+  CostCenter: "1234"
+  Environment: dev

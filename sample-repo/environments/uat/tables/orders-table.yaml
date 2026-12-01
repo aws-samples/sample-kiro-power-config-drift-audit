@@ -1,0 +1,9 @@
+tableName: orders-uat
+billingMode: PAY_PER_REQUEST
+partitionKey:
+  name: orderId
+  type: S
+globalSecondaryIndexes:
+  - name: byCustomer
+    partitionKey: customerId
+pointInTimeRecovery: true

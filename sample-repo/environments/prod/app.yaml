@@ -1,0 +1,38 @@
+appName: orders-platform
+environment: prod
+account: "333333333333"
+region: us-east-1
+vpc:
+  vpcId: vpc-0prod000000001
+  subnetIds:
+    - subnet-0prod00000a
+    - subnet-0prod00000b
+apiGateway:
+  stageName: prod
+  openApiSpec: api/openapi.yaml
+  throttling:
+    rateLimit: 100
+packages:
+  - name: orders-service
+    memorySize: 512
+    timeout: 30
+    environmentFile: app.env
+    policyFile: iam/lambda-policy.json
+    tableConfig: tables/orders-table.yaml
+  - name: inventory-service
+    memorySize: 256
+    timeout: 15
+    environmentFile: app.env
+    policyFile: iam/lambda-policy.json
+secrets:
+  - /orders-platform/uat/db-credentials
+crossAccountRoles:
+  - name: orders-platform-prod-audit-reader
+    roleFile: iam/cross-account-role.json
+ssmParameters:
+  - /orders-platform/prod/orders-service/function-name
+  - /orders-platform/prod/inventory-service/function-name
+tags:
+  Project: orders-platform
+  Owner: platform-team
+  Environment: prod

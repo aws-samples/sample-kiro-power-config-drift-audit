@@ -1,0 +1,12 @@
+{
+  "Parameters": {
+    "Environment": "dev",
+    "AlarmEmail": "dev-alerts@example.com",
+    "LogRetentionDays": "14",
+    "EnableXRay": "true"
+  },
+  "Tags": {
+    "Project": "orders-platform",
+    "Environment": "dev"
+  }
+}

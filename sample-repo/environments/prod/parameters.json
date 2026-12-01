@@ -1,0 +1,11 @@
+{
+  "Parameters": {
+    "Environment": "prod",
+    "AlarmEmail": "TODO-set-before-release",
+    "LogRetentionDays": "90"
+  },
+  "Tags": {
+    "Project": "orders-platform",
+    "Environment": "prod"
+  }
+}

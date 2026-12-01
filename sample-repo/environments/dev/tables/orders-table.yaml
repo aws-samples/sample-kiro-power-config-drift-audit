@@ -1,0 +1,11 @@
+tableName: orders-dev
+billingMode: PAY_PER_REQUEST
+partitionKey:
+  name: orderId
+  type: S
+globalSecondaryIndexes:
+  - name: byCustomer
+    partitionKey: customerId
+  - name: byStatus
+    partitionKey: status
+pointInTimeRecovery: true

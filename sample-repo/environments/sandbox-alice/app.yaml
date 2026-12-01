@@ -1,0 +1,5 @@
+appName: orders-platform
+environment: sandbox-alice
+secrets:
+  - TODO
+packages: []

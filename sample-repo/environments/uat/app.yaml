@@ -1,0 +1,49 @@
+appName: orders-platform
+environment: uat
+account: "222222222222"
+region: us-east-1
+logRetentionDays: 30
+vpc:
+  vpcId: vpc-0uat000000001
+  subnetIds:
+    - subnet-0uat00000a
+    - subnet-0uat00000b
+apiGateway:
+  stageName: uat
+  openApiSpec: api/openapi.yaml
+  throttling:
+    rateLimit: 100
+    burstLimit: 200
+packages:
+  - name: orders-service
+    memorySize: 512
+    timeout: 30
+    environmentFile: app.env
+    policyFile: iam/lambda-policy-v2.json
+    tableConfig: tables/orders-table.yaml
+  - name: inventory-service
+    memorySize: 256
+    timeout: 15
+    environmentFile: app.env
+    policyFile: iam/lambda-policy.json
+  - name: notifications-service
+    memorySize: 256
+    timeout: 15
+    environmentFile: app.env
+    policyFile: iam/lambda-policy.json
+secrets:
+  - /orders-platform/uat/db-credentials
+  - /orders-platform/uat/payment-api-key
+crossAccountRoles:
+  - name: orders-platform-uat-audit-reader
+    roleFile: iam/cross-account-role.json
+  - name: orders-platform-uat-deployer
+    roleFile: iam/cross-account-role.json
+ssmParameters:
+  - /orders-platform/uat/orders-service/function-name
+  - /orders-platform/dev/inventory-service/function-name
+tags:
+  Project: orders-platform
+  Owner: platform-team
+  CostCenter: "1234"
+  Environment: uat

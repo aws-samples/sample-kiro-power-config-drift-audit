@@ -1,0 +1,18 @@
+{
+  "AssumeRolePolicyDocument": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Effect": "Allow",
+        "Principal": { "AWS": "arn:aws:iam::999999999999:role/central-ops" },
+        "Action": "sts:AssumeRole",
+        "Condition": {
+          "StringEquals": { "sts:ExternalId": "orders-platform-dev" }
+        }
+      }
+    ]
+  },
+  "ManagedPolicyArns": [
+    "arn:aws:iam::aws:policy/ReadOnlyAccess"
+  ]
+}
