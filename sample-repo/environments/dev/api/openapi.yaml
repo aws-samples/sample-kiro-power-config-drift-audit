@@ -2,9 +2,12 @@ openapi: 3.0.1
 info:
   title: orders-api
   version: 1.0.0
+security:
+  - CognitoAuth: []
 paths:
   /health:
     get:
+      security: []
       responses:
         "200":
           description: OK
