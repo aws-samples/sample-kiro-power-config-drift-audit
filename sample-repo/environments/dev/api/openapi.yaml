@@ -7,7 +7,6 @@ security:
 paths:
   /health:
     get:
-      security: []
       responses:
         "200":
           description: OK
