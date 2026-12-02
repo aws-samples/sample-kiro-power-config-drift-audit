@@ -1,0 +1,55 @@
+# Example GitLab CI job: run the environment audits on merge requests without blocking the merge.
+#
+# Status: written from the Kiro headless-mode documentation. It has not been run end to end.
+# Run it once on a test branch against the sample repository before you rely on it
+# (the environment diff audit should find 35 problems there).
+#
+# Setup:
+#   1. Copy ci/audit-prompt.md and ci/summarize_report.py from this folder into your repository.
+#   2. Put a copy of the env-drift-audit power at .kiro-power/env-drift-audit
+#      (vendor it, or use a submodule pinned to a tag, so that the rules do not change under you).
+#   3. Add a masked CI/CD variable named KIRO_API_KEY. Do not mark it "protected" unless
+#      your merge request source branches are protected, or the job will not receive it.
+#   4. Include this job in your .gitlab-ci.yml.
+
+env-drift-audit:
+  stage: test
+  image: python:3.12-slim          # any image with bash, curl, git and python3
+  allow_failure: true              # a failed run shows a warning. It never blocks the merge.
+  interruptible: true
+  timeout: 20 minutes
+  rules:
+    # Same-project merge requests only. A merge request from a fork never gets the API key
+    # or runs an agent over untrusted files. Run only when environment config changed.
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_SOURCE_PROJECT_ID == $CI_PROJECT_ID'
+      changes:
+        - environments/**/*
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq curl git > /dev/null
+    - curl -fsSL https://cli.kiro.dev/install | bash
+    # Check where the installer puts kiro-cli on your image and adjust PATH if needed.
+    - export PATH="$HOME/.local/bin:$PATH"
+    - command -v kiro-cli
+  script:
+    - test -d .kiro-power/env-drift-audit/steering
+    - |
+      # Read, search, and write tools only. No shell tool, so the agent cannot run commands
+      # or reach the network. "write" also allows deleting and editing files in this checkout,
+      # which is disposable. Needs a Kiro CLI version that accepts these names (3.3.0 or later).
+      set +e
+      kiro-cli chat --v3 --no-interactive --trust-tools=read,grep,glob,write < ci/audit-prompt.md
+      echo "kiro-cli exit code: $?"
+      set -e
+    # The summary is built from the report tables. A missing report makes this step fail.
+    - python3 ci/summarize_report.py env-diff-report.html best-practices-report.html | tee audit-summary.md
+    # Optional: post the summary as a merge request comment. Needs a project access token with the
+    # "api" scope in a masked variable named GITLAB_NOTE_TOKEN. It posts a new comment on every run.
+    # - 'curl --fail --silent --request POST --header "PRIVATE-TOKEN: $GITLAB_NOTE_TOKEN" --data-urlencode "body@audit-summary.md" "$CI_API_V4_URL/projects/$CI_PROJECT_ID/merge_requests/$CI_MERGE_REQUEST_IID/notes" > /dev/null'
+  artifacts:
+    when: always
+    expire_in: 14 days
+    expose_as: "Environment audit reports"
+    paths:
+      - env-diff-report.html
+      - best-practices-report.html
+      - audit-summary.md

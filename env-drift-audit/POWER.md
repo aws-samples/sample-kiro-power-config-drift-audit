@@ -99,6 +99,11 @@ Each audit reads its file at the start if it exists. A custom rule wins over a d
 
 To add a new capability, add a steering file to this power's `steering/` folder and list it in the table above. The repository README has a step-by-step guide and templates.
 
+## Automating
+
+- **Before a merge request.** The repository README has a `pre-mr-check.md` workspace steering file. Copy it to `.kiro/steering/` in the repository you audit and type `/pre-mr-check`. It runs both audits and your team's own checks, and gives a verdict.
+- **In CI.** The repository README has a GitLab CI example that runs the audits on merge requests without blocking the merge.
+
 ## Safety
 
 - The audits are read-only on your config and code. They write only the report and a `.gitignore` entry. The change-description command also reads `git diff` and `git log`, and changes nothing.

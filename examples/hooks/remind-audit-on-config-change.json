@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Remind to run the pre-MR check after config edits",
+      "description": "When the agent saves a file under an environments folder, ask it to offer the pre-MR check at the end of the task. It does not run the audits by itself. Copy this file to .kiro/hooks/ in the repository you audit.",
+      "trigger": "PostFileSave",
+      "matcher": "(^|/)environments/",
+      "action": {
+        "type": "agent",
+        "prompt": "You just saved a file under an environments folder. Do not run any audit now. When you finish the current task, list the environment files you changed and ask the user whether to run /pre-mr-check."
+      }
+    }
+  ]
+}

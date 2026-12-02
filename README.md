@@ -13,7 +13,7 @@ The power audits per-environment config folders in an infrastructure as code rep
 | `env-drift-audit/steering/best-practices.md` | Audit: 20 fixed pass/fail checks from the Well-Architected pillars. Writes `best-practices-report.html`. |
 | `env-drift-audit/steering/change-description.md` | Writes the merge request or pull request description from a report. |
 | `sample-repo/` | A config-only AWS CDK style repo with dev, uat, and prod folders and planted problems. |
-| `examples/` | Example custom-rules files and a template for a new steering file. |
+| `examples/` | Files to copy into the repository you audit: the `/pre-mr-check` steering file, a hook, a GitLab CI job, custom-rules files, and a template for a new steering file. |
 | `docs/sample-report/` | Reports and screenshots from running the power on `sample-repo`. |
 
 ![Environment diff report](docs/sample-report/env-diff-report.png)
@@ -31,6 +31,70 @@ The power audits per-environment config folders in an infrastructure as code rep
 7. Fix some findings in `environments/`, mark one as expected, and ask: `Generate the change description.`
 
 To use the power on your own repository, open that repository as the workspace and make the same requests. The agent looks for `environments/` and asks if it finds a different layout. Pull the latest changes first. The agent never runs `git pull`.
+
+## Automating checks before a merge request
+
+There are four ways to run the audits without asking for them one by one. They differ in how reliable they are, so pick by what you need.
+
+| Option | Runs | Use it for | Tested |
+|--------|------|------------|--------|
+| `/pre-mr-check` | When you type it | One command that runs both audits, your team's own checks, and gives a verdict | Yes, on a throwaway repository |
+| Hook that reminds you | After the agent saves a file under `environments/` | A nudge to run the check at the end of a task | Firing and matching tested. Developer saves not tested. |
+| Non-blocking CI job | On merge requests that change config | A report and summary for reviewers, with no effect on the merge | Script, YAML, and escaping tested. The job itself was not run. |
+| Deterministic CI gate | On every merge request | A check that must give the same answer every time | Not built. Use a rule-based tool. |
+
+### `/pre-mr-check`
+
+Copy `examples/pre-mr-check.md` to `.kiro/steering/pre-mr-check.md` in the repository you audit. Its `inclusion: manual` front matter keeps it out of normal chats and makes it available as a `/pre-mr-check` slash command. Install the `env-drift-audit` power first.
+
+What it does, in order:
+1. Reports the branch, whether there are uncommitted changes, and which config files changed. It warns if you are on the default branch.
+2. Runs the environment diff audit.
+3. Runs the best practices audit.
+4. Runs the team checks you list in the table inside the file. The table is empty by default. The file has examples for lint, tests, `npm audit`, and JSON validation. The agent runs only the commands in the table, from the workspace root.
+5. Gives a verdict. **Not ready** means a P0 finding or a failed team check. **Review needed** means no P0 but a P1 finding. **No blocking findings** means neither. The verdict is advice, not proof that the change is correct.
+6. Offers the change description.
+
+It does not commit, push, pull, or change any file except the two reports and `.gitignore`. It does not open the reports in the browser.
+
+Add your own chores as rows in the team checks table, for example your linter and unit tests. To keep a check out of the verdict, remove its row.
+
+### A hook that reminds you
+
+`examples/hooks/remind-audit-on-config-change.json` is a `PostFileSave` hook with an agent action. When the agent saves a file under an `environments/` folder, it asks the agent to list the files it changed at the end of the task and offer `/pre-mr-check`. It does not run the audits by itself, because an audit on every save is slow and costly.
+
+Copy it to `.kiro/hooks/` in the repository you audit. What was tested in the Kiro IDE:
+- An agent-type `PostFileSave` hook fires when the agent saves a file with its file tool. The hook receives the file path, and the injected prompt reaches the agent.
+- It does **not** fire when a file is changed by a shell command.
+- A hook file copied into `.kiro/hooks/` by hand did not load in a running session. Start a new session after adding one.
+- Not tested: whether a save by you in the editor fires it. The docs say the trigger fires when the agent saves or modifies files. Do not rely on this hook to catch hand edits. Use `/pre-mr-check` or CI for that.
+
+Hook files can run shell commands without a prompt. Review `.kiro/hooks/` in any repository you did not write before you open it in Kiro.
+
+### A non-blocking CI job for merge requests
+
+`examples/ci/` has a GitLab CI job that runs both audits on a merge request and shows the result to reviewers without ever blocking the merge.
+
+| File | Purpose |
+|------|---------|
+| `gitlab-ci.yml` | The job definition |
+| `audit-prompt.md` | The instruction sent to Kiro CLI in headless mode |
+| `summarize_report.py` | Builds a Markdown summary from the report tables. Standard library only. |
+
+How it stays non-blocking and safe:
+- **`allow_failure: true`.** Findings never change the job status. If the run itself fails, or a report is missing, the job shows a warning and the merge is still allowed.
+- **Same-project merge requests only.** The job rules skip merge requests from forks. They never receive the API key or run an agent over untrusted files.
+- **Only when config changes.** The job runs when files under `environments/` change.
+- **Read, search, and write tools only.** The job trusts `read,grep,glob,write` and no shell tool, so the agent cannot run commands in the runner. The checkout is disposable. This needs a Kiro CLI version that accepts those names (3.3.0 or later, per the docs).
+- **The summary does not come from the agent's words.** `summarize_report.py` reads the report's table rows. It escapes all text, so a hostile line in a repository file cannot add links, images, HTML, headings, or `@` mentions to the summary.
+- **A pinned rule set.** Put the power in `.kiro-power/env-drift-audit` as a copy or a submodule pinned to a tag. The rules then do not change under you.
+- **The API key is a masked CI/CD variable** named `KIRO_API_KEY`. Do not mark it protected unless your merge request source branches are protected, or the job will not receive it.
+
+The summary is written to `audit-summary.md` and printed in the job log. The two reports and the summary are job artifacts, linked from the merge request. The file has a commented-out `curl` step that posts the summary as an MR comment. It needs a project access token and posts a new comment on every run.
+
+**Status.** The summary script was tested on the real reports, on a hostile report, and on a missing report. The YAML parses. The job was **not run** in GitLab, because the Kiro CLI is not available where this was written. Run it once on a test branch against `sample-repo`. The environment diff audit should find 35 problems and the best practices audit 8 rows. The check will show whether the agent can do the comparisons without a shell as well as it did locally. If it cannot, you can trust a shell tool (`run_command`) for the job. That gives the agent a shell on the runner, so only do it in a project that does not expose secrets to merge request pipelines.
+
+**It is not a gate.** An LLM run can differ from one run to the next. If a check must block a merge, implement it in a rule-based tool such as CloudFormation Guard or Conftest, and keep this job for the developer's review.
 
 ## Extending the power
 
@@ -123,6 +187,12 @@ Each steering file was run by an agent that had no other context. It was given o
 | Best practices on `sample-repo` | 8 failed rows, matching the planted violations. 7 checks passed and 8 were correctly not applicable. |
 | Change description on a copy with 4 real fixes and 1 false claim | Listed the 4 fixes with accurate descriptions taken from `git diff`, and refused to list the false claim as resolved. |
 | Custom rules on a copy with the example files installed | Applied the extra ignored folder, the priority override, and the new checks. |
+| Consistency: environment diff audit, 10 independent runs on clean copies | All 10 runs found all 35 planted problems at the intended priority, with no unplanted findings. The report wording differed in every run. |
+| `/pre-mr-check` on a throwaway repository with an uncommitted edit and two team checks | Flagged the default branch and the edit, ran both audits and both checks, and gave a Not ready verdict. |
+| Hook that reminds you, in the IDE | Fires on agent saves under `environments/`. Does not fire on shell edits. |
+| CI summary script | Correct on the real reports, safe on a hostile report, exit code 2 on a missing report. |
+
+The consistency test used a keyword scorer (`docs/evaluation/score.py`) against a reference list of the planted problems. The steering was refined against this sample, so the result shows that the instructions are clear, not that the audit is accurate on your repository. The CI job itself was not run.
 
 Each test also listed places where the steering was ambiguous. Those are fixed in the current files. Some fixes were made after the run that produced the sample reports, so the sample reports were not regenerated against the final wording.
 

@@ -97,6 +97,8 @@ Compare files that exist in at least two environments. Parse structured files wi
 | Shell and other scripts | Existence, size, hardcoded environment-specific values | See Step 2 and Step 6. |
 | Any other file | Existence and size | See Step 2 and Step 6. |
 
+A key or variable that exists in only one of three or more environments is reported once, as P2, against the environment that has it. This is the same rule as 2.3 for files. A key that is missing from one environment while the others have it is reported against that environment, at the priority in the table.
+
 Never report a difference in a value (for example a different table name or a different memory size) unless Step 5 or Step 6 flags it.
 
 ## Step 4: Main Config Deep Audit (Optional)
