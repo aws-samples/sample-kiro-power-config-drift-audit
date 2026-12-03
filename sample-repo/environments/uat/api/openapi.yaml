@@ -4,12 +4,18 @@ info:
   version: 1.0.0
 security:
   - CognitoAuth: []
+servers:
+  - url: https://orders-api-uat.example.com
 paths:
   /health:
     get:
       responses:
         "200":
           description: OK
+          content:
+            application/json:
+              schema:
+                type: object
       x-amazon-apigateway-integration:
         type: aws_proxy
         httpMethod: POST
@@ -24,9 +30,15 @@ paths:
           required: false
           schema:
             type: string
+            pattern: '^[A-Za-z_]+$'
+            maxLength: 64
       responses:
         "200":
           description: OK
+          content:
+            application/json:
+              schema:
+                type: object
       x-amazon-apigateway-integration:
         type: aws_proxy
         httpMethod: POST
@@ -37,6 +49,10 @@ paths:
       responses:
         "201":
           description: Created
+          content:
+            application/json:
+              schema:
+                type: object
       x-amazon-apigateway-integration:
         type: aws_proxy
         httpMethod: POST
@@ -51,9 +67,15 @@ paths:
           required: true
           schema:
             type: string
+            pattern: '^[A-Za-z0-9-]+$'
+            maxLength: 64
       responses:
         "200":
           description: OK
+          content:
+            application/json:
+              schema:
+                type: object
       x-amazon-apigateway-integration:
         type: aws_proxy
         httpMethod: POST
@@ -67,9 +89,15 @@ paths:
           required: true
           schema:
             type: string
+            pattern: '^[A-Za-z0-9-]+$'
+            maxLength: 64
       responses:
         "200":
           description: OK
+          content:
+            application/json:
+              schema:
+                type: object
       x-amazon-apigateway-integration:
         type: aws_proxy
         httpMethod: POST
