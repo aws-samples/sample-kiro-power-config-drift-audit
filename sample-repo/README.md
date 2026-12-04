@@ -1,5 +1,10 @@
 # orders-platform (sample repo)
 
+> **Warning: intentionally misconfigured.** Every environment folder contains deliberate security and
+> configuration problems (for example an AWS Identity and Access Management (IAM) statement with `Resource: "*"`, a trust policy without an
+> `ExternalId` condition, and a credential-shaped value in `prod/app.env`) so that the power has something
+> to find. Do not deploy these files and do not copy them as a template.
+
 A small, config-only sample of an AWS CDK repository that keeps one config folder per environment. It exists to demonstrate the `env-drift-audit` Kiro power. All account IDs, ARNs, and keys are fake.
 
 ```
@@ -10,12 +15,12 @@ environments/
 ├── uat/
 └── prod/
     ├── app.yaml               # main config (CDK app: packages, secrets, roles, tags)
-    ├── app.env                # Lambda environment variables
-    ├── parameters.json        # CloudFormation parameter file
+    ├── app.env                # AWS Lambda environment variables
+    ├── parameters.json        # AWS CloudFormation parameter file
     ├── network.tfvars         # Terraform variables
-    ├── api/openapi.yaml       # API Gateway spec
+    ├── api/openapi.yaml       # Amazon API Gateway spec
     ├── iam/*.json             # IAM policy and trust policy
-    ├── tables/*.yaml          # DynamoDB table config (missing in prod)
+    ├── tables/*.yaml          # Amazon DynamoDB table config (missing in prod)
     ├── scripts/*.sh
     └── docs/*.md
 ```

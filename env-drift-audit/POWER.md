@@ -10,12 +10,12 @@ author: "Platform Team"
 
 ## Overview
 
-Teams that promote changes from dev to prod often find a missing secret, IAM permission, environment variable, or config file only after a deployment fails. This power finds those problems locally, while the config is being edited.
+Teams that promote changes from dev to prod often find a missing secret, AWS Identity and Access Management (IAM) permission, environment variable, or config file only after a deployment fails. This power finds those problems locally, while the config is being edited.
 
 It works on repositories that keep one set of config per environment, for example:
 
 - AWS CDK apps with `environments/<env>/app.yaml` and related files
-- CloudFormation parameter files per environment
+- AWS CloudFormation parameter files per environment
 - Terraform `tfvars` files per environment
 
 The power has three steering files. Read only the one that matches the request.
@@ -23,7 +23,7 @@ The power has three steering files. Read only the one that matches the request.
 | Steering file | Use it when the user asks to | What it produces |
 |---------------|------------------------------|------------------|
 | `env-diff.md` | compare, diff, or audit environments; check config before promoting | `env-diff-report.html` |
-| `best-practices.md` | check the repo against AWS best practices or Well-Architected | `best-practices-report.html` |
+| `best-practices.md` | check the repo against AWS best practices or the AWS Well-Architected Framework | `best-practices-report.html` |
 | `change-description.md` | write the merge request or pull request description after fixing findings | A Markdown description in a code block, and an updated report |
 
 Read the chosen steering file completely before you start, and follow it exactly.
@@ -41,12 +41,12 @@ Read the chosen steering file completely before you start, and follow it exactly
 - Broken file references
 - Values that point to the wrong environment, such as a dev ARN in prod
 - Placeholders (`TODO`, `FIXME`, `CHANGEME`), hardcoded credentials, duplicate keys, empty files
-- SSM parameter, secret, and role names that use the wrong environment identifier
+- AWS Systems Manager Parameter Store parameter, secret, and role names that use the wrong environment identifier
 
 **Best practices: 20 fixed pass/fail checks**
 - Security: IAM wildcards, role assumption scope, credentials in Git, secret rotation, CORS
-- Cost: Lambda memory, timeout, and concurrency, deployment strategy, sandbox cleanup, tracing sampling
-- Reliability: DynamoDB point-in-time recovery and billing mode, alarms, log retention, environment consistency
+- Cost: AWS Lambda memory, timeout, and concurrency, deployment strategy, sandbox cleanup, tracing sampling
+- Reliability: Amazon DynamoDB point-in-time recovery and billing mode, alarms, log retention, environment consistency
 - Performance: sensitive data in logs, API throttling, SDK version consistency
 
 ## Quick Start

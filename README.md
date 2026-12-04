@@ -2,6 +2,10 @@
 
 Companion artifact for the AWS Prescriptive Guidance pattern "Audit environment configurations and detect drift before deployment by using a Kiro power".
 
+> **Important:** This is sample code for demonstration and education. It is not intended for production use
+> without your own security review and testing. The audits are performed by an AI agent and are advisory;
+> verify every finding before you act on it.
+
 The power audits per-environment config folders in an infrastructure as code repository. It reports drift between environments (dev → uat → prod), bad values inside each environment, and AWS best-practice violations. It ranks each finding P0 to P3, writes interactive HTML reports, and drafts the merge request description once you have fixed the findings.
 
 ## Contents
@@ -10,7 +14,7 @@ The power audits per-environment config folders in an infrastructure as code rep
 |------|------------|
 | `env-drift-audit/` | The Kiro power: `POWER.md` and three steering files. |
 | `env-drift-audit/steering/env-diff.md` | Audit: drift across environments and bad values inside each one. Writes `env-diff-report.html`. |
-| `env-drift-audit/steering/best-practices.md` | Audit: 20 fixed pass/fail checks from the Well-Architected pillars. Writes `best-practices-report.html`. |
+| `env-drift-audit/steering/best-practices.md` | Audit: 20 fixed pass/fail checks from the AWS Well-Architected Framework pillars. Writes `best-practices-report.html`. |
 | `env-drift-audit/steering/change-description.md` | Writes the merge request or pull request description from a report. |
 | `sample-repo/` | A config-only AWS CDK style repo with dev, uat, and prod folders and planted problems. |
 | `examples/` | Files to copy into the repository you audit: the `/pre-mr-check` steering file, a hook, a GitLab CI job, custom-rules files, and a template for a new steering file. |
@@ -94,7 +98,7 @@ The summary is written to `audit-summary.md` and printed in the job log. The two
 
 **Status.** The summary script was tested on the real reports, on a hostile report, and on a missing report. The YAML parses. The job was **not run** in GitLab, because the Kiro CLI is not available where this was written. Run it once on a test branch against `sample-repo`. The environment diff audit should find 35 problems and the best practices audit 8 rows. The check will show whether the agent can do the comparisons without a shell as well as it did locally. If it cannot, you can trust a shell tool (`run_command`) for the job. That gives the agent a shell on the runner, so only do it in a project that does not expose secrets to merge request pipelines.
 
-**It is not a gate.** An LLM run can differ from one run to the next. If a check must block a merge, implement it in a rule-based tool such as CloudFormation Guard or Conftest, and keep this job for the developer's review.
+**It is not a gate.** An LLM run can differ from one run to the next. If a check must block a merge, implement it in a rule-based tool such as AWS CloudFormation Guard or Conftest, and keep this job for the developer's review.
 
 ## Extending the power
 
@@ -204,3 +208,11 @@ Each test also listed places where the steering was ambiguous. Those are fixed i
 - Steering files are long because they contain the HTML template. Some tools cut off a read at about 30,000 characters. Agents handled this by reading in chunks.
 - Environment names other than dev, uat, prod, and staging get the default badge color and have no filter button.
 - Both audits depend on the agent's reading of the repository. They check structure and names, not whether a value is right for your account.
+
+## Security
+
+See [CONTRIBUTING](CONTRIBUTING.md#security-issue-notifications) and [SECURITY.md](SECURITY.md).
+
+## License
+
+This library is licensed under the MIT-0 License. See the LICENSE file.

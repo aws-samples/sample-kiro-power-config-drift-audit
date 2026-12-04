@@ -1,1 +1,6 @@
 .DS_Store
+.ash/
+.holmes/
+.holmesignore
+env-diff-report.html
+best-practices-report.html
