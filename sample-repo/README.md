@@ -48,7 +48,7 @@ The environments contain 35 planted problems.
 | IAM | prod lacks `dynamodb:Query` and `sqs:DeleteMessage` and reads `/uat/` secrets; uat trust policy lacks the `ExternalId` condition |
 | OpenAPI | prod lacks `/health`; uat lacks `DELETE /orders/{orderId}` and the `limit` parameter, and its `/health` integration calls the dev account |
 | Table config | uat has one global secondary index, dev has two |
-| `app.yaml` | prod lacks `notifications-service`, the `payment-api-key` secret, `logRetentionDays`, the deployer role, `burstLimit`, and the `CostCenter` tag; prod uses a `/uat/` secret; uat references a missing policy file and an SSM path under `/dev/`; prod references the missing table config |
+| `app.yaml` | prod lacks `notifications-service`, the `payment-api-key` secret, `logRetentionDays`, the deployer role, `burstLimit`, and the `CostCenter` tag; prod uses a `/uat/` secret; uat references a missing policy file and an AWS Systems Manager Parameter Store path under `/dev/`; prod references the missing table config |
 | Empty file | `prod/scripts/seed-data.sh` is zero bytes |
 
 The ignored folders (`common/`, `sandbox-alice/`) contain a `TODO` on purpose. It must not appear in the report.

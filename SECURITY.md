@@ -9,7 +9,7 @@ Do not open a public issue for a security problem. Report it to AWS/Amazon Secur
 
 This repository is sample code for demonstration and education. It is not intended for production use without
 your own security review and testing. The `sample-repo/` folder is **intentionally misconfigured** (for example an
-IAM statement with `Resource: "*"`, a trust policy without an `ExternalId` condition, and a credential-shaped value in
+AWS Identity and Access Management (IAM) statement with `Resource: "*"`, a trust policy without an `ExternalId` condition, and a credential-shaped value in
 `prod/app.env`). Do not deploy it and do not use it as a template. All account IDs, ARNs, and keys in it are fake.
 
 ## Trust assumptions of an AI agent workflow
